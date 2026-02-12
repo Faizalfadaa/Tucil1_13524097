@@ -1,3 +1,5 @@
+import time
+
 def read_files():
     file_name = input("Masukkan Nama File: ")
     file_path = f'Tucil1_13524097/test/{file_name}'
@@ -49,6 +51,7 @@ def is_list_coordinates_valid(m):
         return False
     
 def game_logic(m):
+    start_time = time.perf_counter()
     color_list = get_coordinates(m)
     # print(color_list)
     coordinate_list = []
@@ -68,7 +71,7 @@ def game_logic(m):
     result = []
     idx_iteration = 0
     found = False
-    while(True):
+    while(found == False):
         # print(idx_iteration, coordinate_list[idx_iteration][index_for_iteration[idx_iteration]], [index_for_iteration[idx_iteration]])
         result.append(coordinate_list[idx_iteration][index_for_iteration[idx_iteration]])
         if is_list_coordinates_valid(result) == True:
@@ -96,21 +99,21 @@ def game_logic(m):
                     break
             
             # print(idx_iteration, index_for_iteration[idx_iteration], number_of_color[idx_iteration])
-        if found == True:
-            break
-
         # print(result)
-                
+
+    final_result = m        
     if found == True and result:
-        print(result)  
+        for i in range(len(result)):
+            final_result[result[i][0]][result[i][1]] = '#'
+        
+        print_matrix(final_result)
+
     else:
         print("No Answer")
-        
-
-    
-
-    
-
+   
+    stop_time = time.perf_counter()
+    time_taken = (stop_time - start_time) * 1000
+    print(f"Waktu pencarian {time_taken} ms")
 
     # for color, coordinate in coordinate_list.items():
     #     color_list.append(coordinate)

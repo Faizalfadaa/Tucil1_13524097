@@ -44,6 +44,12 @@ def is_list_coordinates_valid(m):
             y_coordinates.append(m[i][1])
         else:
             condition = False
+
+    # check corners
+    for i in range(len(m)):
+        for j in range(len(m)):
+            if (m[j][0] + 1 == m[i][0] and m[j][1] + 1 == m[i][1]) or (m[j][0] - 1 == m[i][0] and m[j][1] + 1 == m[i][1]) or (m[j][0] + 1 == m[i][0] and m[j][1] - 1 == m[i][1]) or (m[j][0] - 1 == m[i][0] and m[j][1] - 1 == m[i][1]):
+                condition = False
     
     if condition == True:
         return True
@@ -71,6 +77,7 @@ def game_logic(m):
     result = []
     idx_iteration = 0
     found = False
+    case_count = 0
     while(found == False):
         # print(idx_iteration, coordinate_list[idx_iteration][index_for_iteration[idx_iteration]], [index_for_iteration[idx_iteration]])
         result.append(coordinate_list[idx_iteration][index_for_iteration[idx_iteration]])
@@ -100,6 +107,7 @@ def game_logic(m):
             
             # print(idx_iteration, index_for_iteration[idx_iteration], number_of_color[idx_iteration])
         # print(result)
+        case_count += 1
 
     final_result = m        
     if found == True and result:
@@ -107,13 +115,13 @@ def game_logic(m):
             final_result[result[i][0]][result[i][1]] = '#'
         
         print_matrix(final_result)
-
     else:
         print("No Answer")
    
     stop_time = time.perf_counter()
     time_taken = (stop_time - start_time) * 1000
-    print(f"Waktu pencarian {time_taken} ms")
+    print(f"Waktu pencarian: {time_taken} ms")
+    print(f"Banyak Kasus yang ditinjau: {case_count}")
 
     # for color, coordinate in coordinate_list.items():
     #     color_list.append(coordinate)

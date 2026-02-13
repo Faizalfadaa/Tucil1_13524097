@@ -47,7 +47,10 @@ def is_list_coordinates_valid(m):
     # Check corners
     for i in range(len(m)):
         for j in range(len(m)):
-            if (m[j][0] + 1 == m[i][0] and m[j][1] + 1 == m[i][1]) or (m[j][0] - 1 == m[i][0] and m[j][1] + 1 == m[i][1]) or (m[j][0] + 1 == m[i][0] and m[j][1] - 1 == m[i][1]) or (m[j][0] - 1 == m[i][0] and m[j][1] - 1 == m[i][1]):
+            if ((m[j][0] + 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
+                or (m[j][0] - 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
+                or (m[j][0] + 1 == m[i][0] and m[j][1] - 1 == m[i][1]) 
+                or (m[j][0] - 1 == m[i][0] and m[j][1] - 1 == m[i][1])):
                 condition = False
     
     if condition == True:
@@ -117,5 +120,6 @@ def game_logic(m):
     print(f"Banyak Kasus yang ditinjau: {case_count}")
 
 # Run the code
-m = read_files()
-game_logic(m)
+def start_game():
+    m = read_files()
+    game_logic(m)

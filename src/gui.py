@@ -1,4 +1,5 @@
 import tkinter as tk
+import time
 import logic
 import random
 from tkinter import filedialog
@@ -7,6 +8,9 @@ root = tk.Tk()
 root.title("Queens Linkedin Game")
 root.geometry("640x640")
 root.resizable(False, False)
+
+matrix_coordinate = None
+matrix_color = None
 
 # Color Pallete
 header_color = "orange"
@@ -48,11 +52,26 @@ def on_click_upload_file():
             color_matrix.append(color_i_line)
         create_grid_board(color_matrix)
 
-        upload_file_button.place_forget()
+        upload_file_button.pack_forget()
         start_button.pack()
+
+        # Retrieve the values
+        matrix_coordinate = m
+        matrix_color = color_matrix
+        
     else:
         return None
 
+def on_click_start():
+    start_button.pack_forget()
+    header.pack_forget()
+    header_line_1.pack_forget()
+    header_line_2.pack_forget()
+    body.pack_forget()
+    box.pack_forget()
+    footer.pack_forget()
+
+    create_n_squares(8)
 # Helper Functions
 def create_grid_board(m):
     for i in range(len(m)):
@@ -64,6 +83,30 @@ def create_grid_board(m):
                 i * (350 // len(m)) + (350 // len(m)),
                 fill= m[i][j], outline="black" 
             )
+
+def create_n_squares(n):
+    # New page
+    new_page = tk.Frame(root, bg=body_color, height=640)
+    new_page.pack(fill="both")
+    new_page.pack_propagate(False)
+
+    new_canvas = tk.Canvas(new_page, width=640, height=640, bg="brown", highlightthickness=0)
+    new_canvas.pack(fill="both")
+
+    # Create n x n squares on new page
+    board = 640 - 2 * 20
+    cell = (board - (8-1) * 6) // 8
+    for i in range(n):
+        for j in range(n):
+            x1 = 20 + j * (cell + 20)
+            y1 = 20 + i * (cell + 20)
+            x2 = x1 + cell
+            y2 = y1 + cell
+            r = (random.randint(0, 255))
+            g = (random.randint(0, 255))
+            b = (random.randint(0, 255))
+            rgb_color = f"#{r:02x}{g:02x}{b:02x}"  
+            new_canvas.create_rectangle(x1, y1, x2, y2, fill=rgb_color, outline="black", width=1)            
 
 # Frame header
 header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
@@ -94,7 +137,7 @@ grid_board.pack(fill="both", expand=True)
 upload_file_button = tk.Button(body, text="Upload File", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_upload_file)
 upload_file_button.pack()
 
-start_button = tk.Button(body, text="Start", font=("Times New Roman", 16, "bold"), bg="white", fg="black")
+start_button = tk.Button(body, text="Start", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_start)
 
 body_line_1 = tk.Frame(root, bg=body_line_color, height=2)
 body_line_1.pack(fill="x")

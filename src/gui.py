@@ -21,6 +21,7 @@ body_line_color = "black"
 
 # Onclick button actions
 def on_click_upload_file():
+    global matrix_color, matrix_coordinate
     file_path = filedialog.askopenfilename(title="Upload a file", filetypes=[("Text files", "*.txt"), ("All files", "*.*")])
     m = []
     color_list = {}
@@ -50,7 +51,7 @@ def on_click_upload_file():
                 color_i_line.append(color)
 
             color_matrix.append(color_i_line)
-        create_grid_board(color_matrix)
+        create_grid_board(color_matrix, grid_board, 350, 0, 0)
 
         upload_file_button.pack_forget()
         start_button.pack()
@@ -73,14 +74,14 @@ def on_click_start():
 
     create_n_squares(8)
 # Helper Functions
-def create_grid_board(m):
+def create_grid_board(m, board, size, x, y):
     for i in range(len(m)):
         for j in range(len(m)):
-            grid_board.create_rectangle(
-                j * (350 // len(m)),
-                i * (350 // len(m)),
-                j * (350 // len(m)) + (350 // len(m)),
-                i * (350 // len(m)) + (350 // len(m)),
+            board.create_rectangle(
+                x + j * (size // len(m)),
+                y + i * (size // len(m)),
+                x + j * (size // len(m)) + (size // len(m)),
+                y + i * (size // len(m)) + (size // len(m)),
                 fill= m[i][j], outline="black" 
             )
 
@@ -95,18 +96,12 @@ def create_n_squares(n):
 
     # Create n x n squares on new page
     board = 640 - 2 * 20
-    cell = (board - (8-1) * 6) // 8
+    cell = (board - (n-1) * 6) // n
     for i in range(n):
         for j in range(n):
-            x1 = 20 + j * (cell + 20)
-            y1 = 20 + i * (cell + 20)
-            x2 = x1 + cell
-            y2 = y1 + cell
-            r = (random.randint(0, 255))
-            g = (random.randint(0, 255))
-            b = (random.randint(0, 255))
-            rgb_color = f"#{r:02x}{g:02x}{b:02x}"  
-            new_canvas.create_rectangle(x1, y1, x2, y2, fill=rgb_color, outline="black", width=1)            
+            x1 = 20 + j * (cell + 6)
+            y1 = 20 + i * (cell + 6)
+            create_grid_board(matrix_color, new_canvas, cell - 4, x1 + 3, y1 + 3)   
 
 # Frame header
 header_line_1 = tk.Frame(root, bg=header_line_color, height=2)

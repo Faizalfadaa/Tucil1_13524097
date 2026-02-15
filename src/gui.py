@@ -20,7 +20,6 @@ idx_iteration = 0
 found = False
 case_count = 0
 final_result = []
-final_color_matrix = []
 time_taken = 0
 
 live_canvas = None
@@ -158,7 +157,7 @@ def is_list_coordinates_valid(m):
         return False
 
 def game_logic(m):
-    global color_list, coordinate_list, number_of_color, index_for_iteration, result, idx_iteration, found, case_count, final_result, time_taken
+    global color_list, coordinate_list, number_of_color, index_for_iteration, result, idx_iteration, found, case_count, final_result, time_taken, matrix_color
     start_time = time.perf_counter()
     color_list = logic.get_coordinates(m)
     coordinate_list = []
@@ -221,7 +220,7 @@ def game_logic(m):
     if found == True and result:
         for i in range(len(result)):
             final_result[result[i][0]][result[i][1]] = '#'
-        
+            matrix_color[result[i][0]][result[i][1]] = "#000000"
         logic.print_matrix(final_result)
     else:
         print("No Answer")
@@ -288,12 +287,26 @@ def show_final_page():
     left_body = tk.Frame(content_body, bg=body_color)
     left_body.pack(side="left", anchor="nw", padx=20, pady=40)
 
+    right_body = tk.Frame(content_body, bg=body_color)
+    right_body.pack(side="right", anchor="nw", padx=20, pady=40)
+
+    result_frame = tk.Frame(right_body, bg=footer_color, width=350, height=350, highlightbackground="black", highlightthickness=3)
+    result_frame.pack()
+    result_frame.propagate(False)
+
+    result_header = tk.Label(result_frame, text="Result", bg=footer_color, anchor="center", font=("Times New Roman", 16, "bold"))
+    result_header.pack(fill="x", expand=True, padx=10, pady=10)
+
+    result_text = tk.Label(result_frame, text=f"Time taken : {time_taken:.2f} ms\nCase count : {case_count}", bg=footer_color, justify="left", anchor="nw", font=("Times New Roman", 14))
+    result_text.pack(fill="both", expand=True, padx=10, pady=10)
+
     box = tk.Frame(left_body, bg="white", width=350, height=350, highlightbackground="black", highlightthickness=2)
     box.pack()
     box.pack_propagate(False)
 
     grid_board = tk.Canvas(box, width=350, height=350, bg="white", highlightthickness=2, highlightbackground="black")
     grid_board.pack(fill="both", expand=True)
+    create_grid_board(matrix_color, grid_board, 350, 0, 0)
 
     # Buttons 
     button_row = tk.Frame(body, bg=body_color, width=350)
@@ -318,7 +331,7 @@ def show_final_page():
     
 def on_click_save_answer():
     save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
-
+    pass
 
 def on_click_try_again():
     pass

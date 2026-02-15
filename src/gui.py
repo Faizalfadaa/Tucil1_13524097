@@ -20,9 +20,11 @@ idx_iteration = 0
 found = False
 case_count = 0
 final_result = []
+final_color_matrix = []
 time_taken = 0
 
 live_canvas = None
+new_page = None
 slot_cell = 0
 inner_cell = 0
 board_n = 0
@@ -87,7 +89,7 @@ def on_click_start():
     box.pack_forget()
     footer.pack_forget()
 
-    create_n_squares(8)
+    create_n_squares(5)
     solve_game()
 
 def solve_game():
@@ -106,7 +108,7 @@ def create_grid_board(m, board, size, x, y):
             )
 
 def create_n_squares(n):
-    global live_canvas, slot_cell, inner_cell, board_n
+    global live_canvas, slot_cell, inner_cell, board_n, new_page
     # New page
     new_page = tk.Frame(root, bg=body_color, height=640)
     new_page.pack(fill="both")
@@ -210,10 +212,10 @@ def game_logic(m):
         case_count += 1
         snapshots.append(result[:])
 
-        if len(snapshots) == 64:
+        if len(snapshots) == 25:
             render(snapshots)
             snapshots = []
-            delay_next_iteration(50)
+            delay_next_iteration(100)
 
     final_result = m        
     if found == True and result:
@@ -229,6 +231,9 @@ def game_logic(m):
     print(f"Waktu pencarian: {time_taken} ms")
     print(f"Banyak Kasus yang ditinjau: {case_count}")
 
+    delay_next_iteration(1000)
+    show_final_page()
+
 def delay_next_iteration(milli_second):
     val = tk.IntVar(value=0)
     root.after(milli_second, lambda: val.set(1))
@@ -236,9 +241,9 @@ def delay_next_iteration(milli_second):
 
 def render(s):
     live_canvas.delete("queen")
-    for i in range(min(64, len(s))):
-        si = i // 8
-        sj = i % 8
+    for i in range(min(25, len(s))):
+        si = i // 5
+        sj = i % 5
 
         x_slot = 20 + sj * (slot_cell + 6)
         y_slot = 20 + si * (slot_cell + 6)
@@ -253,7 +258,50 @@ def render(s):
                 x2 = x1 + inner_cell
                 y2 = y1 + inner_cell
                 live_canvas.create_rectangle(x1, y1, x2, y2, fill="black", outline="black", tags=("queen"))
-        
+
+def show_final_page():
+    # Clear recent page
+    live_canvas.pack_forget()
+    new_page.pack_forget()
+
+    header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
+    header_line_1.pack(fill="x")
+
+    header = tk.Frame(root, bg=header_color, height=100)
+    header.pack(fill="x")
+    header.pack_propagate(False)
+
+    header_line_2 = tk.Frame(root, bg=header_line_color, height=2)
+    header_line_2.pack(fill="x")
+
+    header_title = tk.Label(header, bg=header_color, text="Game Solution", font=("Times New Roman", 25, "bold"))
+    header_title.place(relx=0.5, rely=0.5, anchor="center")
+
+    # Frame Body
+    body = tk.Frame(root, bg=body_color, height= 500)
+    body.pack(fill="both")
+    body.pack_propagate(False)
+
+    box = tk.Frame(body, bg="white", width=350, height=350, highlightbackground="black", highlightthickness=2)
+    box.pack(side="left", anchor="nw", padx=20, pady=40)
+    box.pack_propagate(False)
+
+    grid_board = tk.Canvas(box, width=350, height=350, bg="white", highlightthickness=2, highlightbackground="black")
+    grid_board.pack(fill="both", expand=True)
+
+    body_line_1 = tk.Frame(root, bg=body_line_color, height=2)
+    body_line_1.pack(fill="x")
+    
+    # Footer
+    footer = tk.Frame(root, bg=footer_color, height= 500)
+    footer.pack(fill="both")
+def on_click_save_answer():
+    save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
+
+
+def on_click_try_again():
+    pass
+
 # Frame header
 header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
 header_line_1.pack(fill="x")

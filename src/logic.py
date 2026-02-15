@@ -123,3 +123,5 @@ def game_logic(m):
 def start_game():
     m = read_files()
     game_logic(m)
+
+# start_game()

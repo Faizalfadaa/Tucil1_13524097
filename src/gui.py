@@ -9,8 +9,23 @@ root.title("Queens Linkedin Game")
 root.geometry("640x640")
 root.resizable(False, False)
 
+# Initialize Global Variable
 matrix_coordinate = None
 matrix_color = None
+coordinate_list = []
+number_of_color = []
+index_for_iteration = []
+result = []
+idx_iteration = 0
+found = False
+case_count = 0
+final_result = []
+time_taken = 0
+
+live_canvas = None
+slot_cell = 0
+inner_cell = 0
+board_n = 0
 
 # Color Pallete
 header_color = "orange"
@@ -73,6 +88,11 @@ def on_click_start():
     footer.pack_forget()
 
     create_n_squares(8)
+    solve_game()
+
+def solve_game():
+    game_logic(matrix_coordinate)
+
 # Helper Functions
 def create_grid_board(m, board, size, x, y):
     for i in range(len(m)):
@@ -86,6 +106,7 @@ def create_grid_board(m, board, size, x, y):
             )
 
 def create_n_squares(n):
+    global live_canvas, slot_cell, inner_cell, board_n
     # New page
     new_page = tk.Frame(root, bg=body_color, height=640)
     new_page.pack(fill="both")
@@ -94,15 +115,145 @@ def create_n_squares(n):
     new_canvas = tk.Canvas(new_page, width=640, height=640, bg="brown", highlightthickness=0)
     new_canvas.pack(fill="both")
 
-    # Create n x n squares on new page
+    live_canvas = new_canvas
+    # Create n x n squares on new page for live update
     board = 640 - 2 * 20
     cell = (board - (n-1) * 6) // n
+    slot_cell = cell
+
+    board_n = len(matrix_color)
+    inner_cell = (cell - 4) // board_n
     for i in range(n):
         for j in range(n):
             x1 = 20 + j * (cell + 6)
             y1 = 20 + i * (cell + 6)
             create_grid_board(matrix_color, new_canvas, cell - 4, x1 + 3, y1 + 3)   
 
+def is_list_coordinates_valid(m):
+    x_coordinates = []
+    y_coordinates = []
+
+    condition = True
+    for i in range(len(m)):
+        if m[i][0] not in x_coordinates and m[i][1] not in y_coordinates:
+            x_coordinates.append(m[i][0])
+            y_coordinates.append(m[i][1])
+        else:
+            condition = False
+
+    # Check corners
+    for i in range(len(m)):
+        for j in range(len(m)):
+            if ((m[j][0] + 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
+                or (m[j][0] - 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
+                or (m[j][0] + 1 == m[i][0] and m[j][1] - 1 == m[i][1]) 
+                or (m[j][0] - 1 == m[i][0] and m[j][1] - 1 == m[i][1])):
+                condition = False
+    
+    if condition == True:
+        return True
+    else:
+        return False
+
+def game_logic(m):
+    global color_list, coordinate_list, number_of_color, index_for_iteration, result, idx_iteration, found, case_count, final_result, time_taken
+    start_time = time.perf_counter()
+    color_list = logic.get_coordinates(m)
+    coordinate_list = []
+
+    # Get All of the index
+    for color, coordinates in color_list.items():
+        coordinate_list.append(coordinates)
+
+    # Get the number of coordinates in all of the color
+    # Initialize index for iteration
+    number_of_color = []
+    index_for_iteration = []
+    for i in range(len(coordinate_list)):
+        number_of_color.append(len(coordinate_list[i]) - 1)
+        index_for_iteration.append(0)
+
+    result = []
+    idx_iteration = 0
+    found = False
+    case_count = 0
+
+    snapshots = []
+    print("Searching for answers ... (wait)")
+    while(found == False):
+        result.append(coordinate_list[idx_iteration][index_for_iteration[idx_iteration]])
+        if is_list_coordinates_valid(result) == True:
+            if len(result) == len(number_of_color):
+                found = True
+                snapshots.append(result[:])
+                render(snapshots)
+                break
+            idx_iteration += 1
+        else:
+            result.pop()
+            index_for_iteration[idx_iteration] += 1
+            while(True):
+                if index_for_iteration[idx_iteration] > number_of_color[idx_iteration]:
+                    if result:
+                        result.pop()
+                    
+                    if idx_iteration == 0:
+                        found = True
+                        render(snapshots)
+                        break
+                    else:
+                        index_for_iteration[idx_iteration] = 0
+                        idx_iteration -= 1
+                        index_for_iteration[idx_iteration] += 1
+                else:
+                    break
+        case_count += 1
+        snapshots.append(result[:])
+
+        if len(snapshots) == 64:
+            render(snapshots)
+            snapshots = []
+            delay_next_iteration(50)
+
+    final_result = m        
+    if found == True and result:
+        for i in range(len(result)):
+            final_result[result[i][0]][result[i][1]] = '#'
+        
+        logic.print_matrix(final_result)
+    else:
+        print("No Answer")
+   
+    stop_time = time.perf_counter()
+    time_taken = (stop_time - start_time) * 1000
+    print(f"Waktu pencarian: {time_taken} ms")
+    print(f"Banyak Kasus yang ditinjau: {case_count}")
+
+def delay_next_iteration(milli_second):
+    val = tk.IntVar(value=0)
+    root.after(milli_second, lambda: val.set(1))
+    root.wait_variable(val)
+
+def render(s):
+    live_canvas.delete("queen")
+    for i in range(min(64, len(s))):
+        si = i // 8
+        sj = i % 8
+
+        x_slot = 20 + sj * (slot_cell + 6)
+        y_slot = 20 + si * (slot_cell + 6)
+
+        base_x = x_slot + 3
+        base_y = y_slot + 3
+
+        for (r, c) in s[i]:
+            if 0 <= r < board_n and 0 <= c < board_n:
+                x1 = base_x + c * inner_cell
+                y1 = base_y + r * inner_cell
+                x2 = x1 + inner_cell
+                y2 = y1 + inner_cell
+                live_canvas.create_rectangle(x1, y1, x2, y2, fill="black", outline="black", tags=("queen"))
+        
 # Frame header
 header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
 header_line_1.pack(fill="x")

@@ -282,12 +282,32 @@ def show_final_page():
     body.pack(fill="both")
     body.pack_propagate(False)
 
-    box = tk.Frame(body, bg="white", width=350, height=350, highlightbackground="black", highlightthickness=2)
-    box.pack(side="left", anchor="nw", padx=20, pady=40)
+    content_body = tk.Frame(body, bg=body_color)
+    content_body.pack(fill="both", expand=True)
+
+    left_body = tk.Frame(content_body, bg=body_color)
+    left_body.pack(side="left", anchor="nw", padx=20, pady=40)
+
+    box = tk.Frame(left_body, bg="white", width=350, height=350, highlightbackground="black", highlightthickness=2)
+    box.pack()
     box.pack_propagate(False)
 
     grid_board = tk.Canvas(box, width=350, height=350, bg="white", highlightthickness=2, highlightbackground="black")
     grid_board.pack(fill="both", expand=True)
+
+    # Buttons 
+    button_row = tk.Frame(body, bg=body_color, width=350)
+    button_row.pack(side="bottom", fill="x", pady=20, padx=20)
+
+    try_again_button = tk.Button(button_row, text="Try Again", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_try_again)
+    try_again_button.pack(side="left")
+
+    save_as_txt_button = tk.Button(button_row, text="Save as Txt", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_answer)
+    save_as_txt_button.pack(side="left", expand=True)
+    save_as_txt_button.pack_configure(anchor="center")
+
+    save_as_image_button = tk.Button(button_row, text="Save as image", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_answer)
+    save_as_image_button.pack(side="right")
 
     body_line_1 = tk.Frame(root, bg=body_line_color, height=2)
     body_line_1.pack(fill="x")
@@ -295,6 +315,7 @@ def show_final_page():
     # Footer
     footer = tk.Frame(root, bg=footer_color, height= 500)
     footer.pack(fill="both")
+    
 def on_click_save_answer():
     save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
 

@@ -1,127 +1,144 @@
 import time
+from gui import GameGUI
 
-def read_files():
-    file_name = input("Masukkan Nama File: ")
-    file_path = f'Tucil1_13524097/test/{file_name}'
-    m = []
-    with open(file_path, 'r') as file:
-        for line in file:
-            line = line.rstrip('\n\r')
-            l = []
-            for char in line:
-                l.append(char)
-            m.append(l)
-    return m
+class GameLogic():
+    def __init__(self):
+        self.coordinate_list = []
+        self.color_list = []
+        self.number_of_color = []
+        self.index_for_iteration = []
 
-def get_coordinates(m):
-    coordinate_list = {}
-    row_size = len(m)
-    col_size = len(m)
-    for i in range(row_size):
-        for j in range(col_size):
-            if m[i][j] in coordinate_list:
-                coordinate_list[m[i][j]].append((i,j))
-            else:
-                coordinate_list[m[i][j]] = [(i,j)]
+        self.result = []
+        self.idx_iteration = 0
+        self.found = False
+        self.case_count = 0
 
-    return coordinate_list
+        self.time_taken = 0
+        self.text_output = ""
 
-def print_matrix(m):
-    for i in range(len(m)):
-        for j in range(len(m)):
-            print(m[i][j], end='')
-        print()
+        self.final_result = []
+        self.gui = GameGUI()
 
-def is_list_coordinates_valid(m):
-    x_coordinates = []
-    y_coordinates = []
-
-    condition = True
-    for i in range(len(m)):
-        if m[i][0] not in x_coordinates and m[i][1] not in y_coordinates:
-            x_coordinates.append(m[i][0])
-            y_coordinates.append(m[i][1])
-        else:
-            condition = False
-
-    # Check corners
-    for i in range(len(m)):
-        for j in range(len(m)):
-            if ((m[j][0] + 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
-                or (m[j][0] - 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
-                or (m[j][0] + 1 == m[i][0] and m[j][1] - 1 == m[i][1]) 
-                or (m[j][0] - 1 == m[i][0] and m[j][1] - 1 == m[i][1])):
-                condition = False
-    
-    if condition == True:
-        return True
-    else:
-        return False
-    
-def game_logic(m):
-    start_time = time.perf_counter()
-    color_list = get_coordinates(m)
-    coordinate_list = []
-
-    # Get All of the index
-    for color, coordinates in color_list.items():
-        coordinate_list.append(coordinates)
-
-    # Get the number of coordinates in all of the color
-    # Initialize index for iteration
-    number_of_color = []
-    index_for_iteration = []
-    for i in range(len(coordinate_list)):
-        number_of_color.append(len(coordinate_list[i]) - 1)
-        index_for_iteration.append(0)
-
-    result = []
-    idx_iteration = 0
-    found = False
-    case_count = 0
-    while(found == False):
-        result.append(coordinate_list[idx_iteration][index_for_iteration[idx_iteration]])
-        if is_list_coordinates_valid(result) == True:
-            if len(result) == len(number_of_color):
-                found = True
-                break
-            idx_iteration += 1
-        else:
-            result.pop()
-            index_for_iteration[idx_iteration] += 1
-            while(True):
-                if index_for_iteration[idx_iteration] > number_of_color[idx_iteration]:
-                    if result:
-                        result.pop()
-                    
-                    if idx_iteration == 0:
-                        found = True
-                        break
-                    else:
-                        index_for_iteration[idx_iteration] = 0
-                        idx_iteration -= 1
-                        index_for_iteration[idx_iteration] += 1
+    def get_coordinates(self, m):
+        coordinate_list = {}
+        row_size = len(m)
+        col_size = len(m)
+        for i in range(row_size):
+            for j in range(col_size):
+                if m[i][j] in coordinate_list:
+                    coordinate_list[m[i][j]].append((i,j))
                 else:
+                    coordinate_list[m[i][j]] = [(i,j)]
+
+        return coordinate_list
+
+    def print_matrix(self, m):
+        for i in range(len(m)):
+            for j in range(len(m)):
+                print(m[i][j], end='')
+            print()
+
+    def is_list_coordinates_valid(self, m):
+        x_coordinates = []
+        y_coordinates = []
+
+        condition = True
+        for i in range(len(m)):
+            if m[i][0] not in x_coordinates and m[i][1] not in y_coordinates:
+                x_coordinates.append(m[i][0])
+                y_coordinates.append(m[i][1])
+            else:
+                condition = False
+
+        # Check corners
+        for i in range(len(m)):
+            for j in range(len(m)):
+                if ((m[j][0] + 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
+                    or (m[j][0] - 1 == m[i][0] and m[j][1] + 1 == m[i][1]) 
+                    or (m[j][0] + 1 == m[i][0] and m[j][1] - 1 == m[i][1]) 
+                    or (m[j][0] - 1 == m[i][0] and m[j][1] - 1 == m[i][1])):
+                    condition = False
+
+        if condition == True:
+            return True
+        else:
+            return False
+    
+    def game_logic(self, m):
+        start_time = time.perf_counter()
+        self.color_list = self.get_coordinates(m)
+        self.coordinate_list = []
+
+        # Get All of the index
+        for _, coordinates in self.color_list.items():
+            self.coordinate_list.append(coordinates)
+
+        # Get the number of coordinates in all of the color
+        # Initialize index for iteration
+        for i in range(len(self.coordinate_list)):
+            self.number_of_color.append(len(self.coordinate_list[i]) - 1)
+            self.index_for_iteration.append(0)
+
+        snapshots = []
+        print("Searching for answers ... (wait)")
+        while(self.found == False):
+            self.result.append(self.coordinate_list[self.idx_iteration][self.index_for_iteration[self.idx_iteration]])
+            if self.is_list_coordinates_valid(self.result) == True:
+                if len(self.result) == len(self.number_of_color):
+                    self.found = True
+                    snapshots.append(self.result[:])
+                    self.gui.render(snapshots)
                     break
-        case_count += 1
+                self.idx_iteration += 1
+            else:
+                self.result.pop()
+                self.index_for_iteration[self.idx_iteration] += 1
+                while(True):
+                    if self.index_for_iteration[self.idx_iteration] > self.number_of_color[self.idx_iteration]:
+                        if self.result:
+                            self.result.pop()
 
-    final_result = m        
-    if found == True and result:
-        for i in range(len(result)):
-            final_result[result[i][0]][result[i][1]] = '#'
-        
-        print_matrix(final_result)
-    else:
-        print("No Answer")
-   
-    stop_time = time.perf_counter()
-    time_taken = (stop_time - start_time) * 1000
-    print(f"Waktu pencarian: {time_taken} ms")
-    print(f"Banyak Kasus yang ditinjau: {case_count}")
+                        if self.idx_iteration == 0:
+                            self.found = True
+                            self.gui.render(snapshots)
+                            break
+                        else:
+                            self.index_for_iteration[self.idx_iteration] = 0
+                            self.idx_iteration -= 1
+                            self.index_for_iteration[self.idx_iteration] += 1
+                    else:
+                        break
+            self.case_count += 1
+            snapshots.append(self.result[:])
 
-# Run the code
-def start_game():
-    m = read_files()
-    game_logic(m)
+            if len(snapshots) == 25:
+                self.gui.render(snapshots)
+                snapshots = []
+                self.gui.delay_next_iteration(100)
 
-# start_game()
+        self.final_result = m        
+        if self.found == True and self.result:
+            for i in range(len(self.result)):
+                self.final_result[self.result[i][0]][self.result[i][1]] = '#'
+
+            self.print_matrix(self.final_result)
+        else:
+            print("No Answer")
+
+        matrix_output = ""
+        for i in range(len(self.final_result)):
+            line = ""
+            for j in range(len(self.final_result)):
+                line += self.final_result[i][j]
+            matrix_output += line
+            matrix_output += "\n" 
+
+        stop_time = time.perf_counter()
+        self.time_taken = (stop_time - start_time) * 1000
+        self.text_output = f"{matrix_output}\nWaktu pencarian: {self.time_taken: .2f} ms\nBanyak kasus yang ditinjau: {self.case_count}"
+
+        print(f"Waktu pencarian: {self.time_taken:.2f} ms")
+        print(f"Banyak Kasus yang ditinjau: {self.case_count}")
+
+        self.gui.delay_next_iteration(1000)
+        self.gui.show_final_page()

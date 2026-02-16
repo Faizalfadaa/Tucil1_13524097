@@ -5,6 +5,7 @@ import random
 from tkinter import filedialog
 from PIL import Image
 from PIL import ImageTk
+from PIL import ImageDraw
 
 root = tk.Tk()
 root.title("Queens Linkedin Game")
@@ -266,7 +267,7 @@ def render(s):
                 live_canvas.create_image(x2, y2, image=queen_image_itr, tags=("queen"))
 
 def show_final_page():
-    global queen_image_final, matrix_color
+    global queen_image_final, matrix_color, found
     # Clear recent page
     live_canvas.pack_forget()
     new_page.pack_forget()
@@ -305,9 +306,14 @@ def show_final_page():
     result_header = tk.Label(result_frame, text="Result", bg=footer_color, anchor="center", font=("Times New Roman", 16, "bold"))
     result_header.pack(fill="x", expand=True, padx=10, pady=10)
 
-    result_text = tk.Label(result_frame, text=f"Time taken : {time_taken:.2f} ms\nCase count : {case_count}", bg=footer_color, justify="left", anchor="nw", font=("Times New Roman", 14))
-    result_text.pack(fill="both", expand=True, padx=10, pady=10)
-
+    if found == True:
+        result_text = tk.Label(result_frame, text=f"Time taken : {time_taken:.2f} ms\nCase count : {case_count}", bg=footer_color, justify="left", anchor="nw", font=("Times New Roman", 14))
+        result_text.pack(fill="both", expand=True, padx=10, pady=10)
+    else:
+        # No Answer
+        result_text = tk.Label(result_frame, text=f"Time taken : {time_taken:.2f} ms\nCase count : {case_count}\nNo Answer", bg=footer_color, justify="left", anchor="nw", font=("Times New Roman", 14))
+        result_text.pack(fill="both", expand=True, padx=10, pady=10)
+        
     box = tk.Frame(left_body, bg="white", width=350, height=350, highlightbackground="black", highlightthickness=2)
     box.pack()
     box.pack_propagate(False)
@@ -349,11 +355,28 @@ def show_final_page():
     footer.pack(fill="both")
     
 def on_click_save_txt():
-    save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
+    txt_save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
     pass
 
 def on_click_save_image():
-    pass
+    global matrix_color, result
+    new_image = Image.new("RGB", (350, 350), (255, 255, 255))
+    draw_image = ImageDraw.Draw(new_image)
+
+    for i in range(len(matrix_color)):
+        for j in range(len(matrix_color)):
+            x1 = j * (350 / len(matrix_color))
+            y1 = i* (350 / len(matrix_color))
+            x2 = (j + 1) * (350 / len(matrix_color))
+            y2 = (i + 1) * (350 / len(matrix_color))
+            draw_image.rectangle([(x1, y1), (x2, y2)], fill=matrix_color[i][j], outline="black")
+    
+    queen = queen_image.resize((int(350 / len(matrix_color)), int(350 / len(matrix_color))), Image.Resampling.LANCZOS)
+    for (r, c) in result:
+        new_image.paste(queen, (int(c * 350 / len(matrix_color)), int(r * 350 / len(matrix_color))), queen)
+    
+    image_save_file = filedialog.asksaveasfilename(defaultextension=".png", filetypes=[("PNG files", "*.png")])
+    new_image.save(image_save_file)
 
 def on_click_try_again():
     pass

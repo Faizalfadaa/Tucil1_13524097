@@ -35,6 +35,8 @@ slot_cell = 0
 inner_cell = 0
 board_n = 0
 
+final_page = None
+
 # Color Pallete
 header_color = "orange"
 header_line_color = "black"
@@ -92,6 +94,7 @@ def on_click_start():
     header_line_1.pack_forget()
     header_line_2.pack_forget()
     body.pack_forget()
+    body_line_1.pack_forget()
     box.pack_forget()
     footer.pack_forget()
 
@@ -246,8 +249,8 @@ def game_logic(m):
     time_taken = (stop_time - start_time) * 1000
 
     text_output = f"{matrix_output}\nWaktu pencarian: {time_taken: .2f} ms\nBanyak kasus yang ditinjau: {case_count}"
-    
-    print(f"Waktu pencarian: {time_taken} ms")
+
+    print(f"Waktu pencarian: {time_taken:.2f} ms")
     print(f"Banyak Kasus yang ditinjau: {case_count}")
 
     delay_next_iteration(1000)
@@ -279,26 +282,29 @@ def render(s):
                 live_canvas.create_image(x2, y2, image=queen_image_itr, tags=("queen"))
 
 def show_final_page():
-    global queen_image_final, matrix_color, found
+    global queen_image_final, final_page, matrix_color, found
     # Clear recent page
-    live_canvas.pack_forget()
-    new_page.pack_forget()
+    live_canvas.destroy()
+    new_page.destroy()
 
-    header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
+    final_page = tk.Frame(root, bg=body_color)
+    final_page.pack(expand=True, fill="both")
+
+    header_line_1 = tk.Frame(final_page, bg=header_line_color, height=2)
     header_line_1.pack(fill="x")
 
-    header = tk.Frame(root, bg=header_color, height=100)
+    header = tk.Frame(final_page, bg=header_color, height=100)
     header.pack(fill="x")
     header.pack_propagate(False)
 
-    header_line_2 = tk.Frame(root, bg=header_line_color, height=2)
+    header_line_2 = tk.Frame(final_page, bg=header_line_color, height=2)
     header_line_2.pack(fill="x")
 
     header_title = tk.Label(header, bg=header_color, text="Game Solution", font=("Times New Roman", 25, "bold"))
     header_title.place(relx=0.5, rely=0.5, anchor="center")
 
     # Frame Body
-    body = tk.Frame(root, bg=body_color, height= 500)
+    body = tk.Frame(final_page, bg=body_color, height= 500)
     body.pack(fill="both")
     body.pack_propagate(False)
 
@@ -318,8 +324,8 @@ def show_final_page():
     result_header = tk.Label(result_frame, text="Result", bg=footer_color, anchor="center", font=("Times New Roman", 16, "bold"))
     result_header.pack(fill="x", expand=True, padx=10, pady=10)
 
-    if found == True:
-        result_text = tk.Label(result_frame, text=f"Time taken : {time_taken:.2f} ms\nCase count : {case_count}", bg=footer_color, justify="left", anchor="nw", font=("Times New Roman", 14))
+    if found == True and result:
+        result_text = tk.Label(result_frame, text=f"Time taken :\n{time_taken:.2f} ms\n\nCase count :\n{case_count}", bg=footer_color, justify="left", anchor="nw", font=("Times New Roman", 14))
         result_text.pack(fill="both", expand=True, padx=10, pady=10)
     else:
         # No Answer
@@ -359,11 +365,11 @@ def show_final_page():
     save_as_image_button = tk.Button(button_row, text="Save as image", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_image)
     save_as_image_button.pack(side="right")
 
-    body_line_1 = tk.Frame(root, bg=body_line_color, height=2)
+    body_line_1 = tk.Frame(final_page, bg=body_line_color, height=2)
     body_line_1.pack(fill="x")
     
     # Footer
-    footer = tk.Frame(root, bg=footer_color, height= 500)
+    footer = tk.Frame(final_page, bg=footer_color, height= 500)
     footer.pack(fill="both")
     
 def on_click_save_txt():
@@ -394,8 +400,7 @@ def on_click_save_image():
 
 def on_click_try_again():
     global matrix_coordinate, matrix_color, coordinate_list, number_of_color, index_for_iteration, result
-    global idx_iteration, found, case_count, final_result, time_taken
-    global live_canvas, new_page, slot_cell, inner_cell, board_n
+    global idx_iteration, found, case_count, final_result, time_taken, final_page
 
     # Reset all global variables
     matrix_coordinate = None
@@ -409,13 +414,24 @@ def on_click_try_again():
     case_count = 0
     final_result = []
     time_taken = 0
+
+    final_page.destroy()
+    # Frame header
+    header_line_1.pack(fill="x")
+    header.pack(fill="x")
+    header_line_2.pack(fill="x")  
+    header_title.place(relx=0.5, rely=0.5, anchor="center")
     
-    live_canvas = None
-    new_page = None
-    slot_cell = 0
-    inner_cell = 0
-    board_n = 0
+    # Frame Body
+    body.pack(fill="both")
+    box.pack(pady=40)
     
+    grid_board.pack(fill="both", expand=True)
+    upload_file_button.pack()
+    body_line_1.pack(fill="x")
+
+    footer.pack(fill="both")
+
 # Frame header
 header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
 header_line_1.pack(fill="x")

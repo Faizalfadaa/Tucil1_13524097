@@ -3,11 +3,16 @@ import time
 import logic
 import random
 from tkinter import filedialog
+from PIL import Image
+from PIL import ImageTk
 
 root = tk.Tk()
 root.title("Queens Linkedin Game")
 root.geometry("640x640")
 root.resizable(False, False)
+queen_image = Image.open("crown.png")
+queen_image_itr = None
+queen_image_final = None
 
 # Initialize Global Variable
 matrix_coordinate = None
@@ -107,7 +112,7 @@ def create_grid_board(m, board, size, x, y):
             )
 
 def create_n_squares(n):
-    global live_canvas, slot_cell, inner_cell, board_n, new_page
+    global live_canvas, slot_cell, inner_cell, board_n, new_page, queen_image_itr
     # New page
     new_page = tk.Frame(root, bg=body_color, height=640)
     new_page.pack(fill="both")
@@ -124,6 +129,8 @@ def create_n_squares(n):
 
     board_n = len(matrix_color)
     inner_cell = (cell - 4) // board_n
+    queen_image_itr = ImageTk.PhotoImage(queen_image.resize((inner_cell, inner_cell), Image.Resampling.LANCZOS))
+
     for i in range(n):
         for j in range(n):
             x1 = 20 + j * (cell + 6)
@@ -220,7 +227,7 @@ def game_logic(m):
     if found == True and result:
         for i in range(len(result)):
             final_result[result[i][0]][result[i][1]] = '#'
-            matrix_color[result[i][0]][result[i][1]] = "#000000"
+            
         logic.print_matrix(final_result)
     else:
         print("No Answer")
@@ -254,11 +261,12 @@ def render(s):
             if 0 <= r < board_n and 0 <= c < board_n:
                 x1 = base_x + c * inner_cell
                 y1 = base_y + r * inner_cell
-                x2 = x1 + inner_cell
-                y2 = y1 + inner_cell
-                live_canvas.create_rectangle(x1, y1, x2, y2, fill="black", outline="black", tags=("queen"))
+                x2 = x1 + inner_cell // 2
+                y2 = y1 + inner_cell // 2
+                live_canvas.create_image(x2, y2, image=queen_image_itr, tags=("queen"))
 
 def show_final_page():
+    global queen_image_final, matrix_color
     # Clear recent page
     live_canvas.pack_forget()
     new_page.pack_forget()
@@ -307,6 +315,17 @@ def show_final_page():
     grid_board = tk.Canvas(box, width=350, height=350, bg="white", highlightthickness=2, highlightbackground="black")
     grid_board.pack(fill="both", expand=True)
     create_grid_board(matrix_color, grid_board, 350, 0, 0)
+    
+    cell_size = 350 // len(matrix_color)
+    queen_image_final = ImageTk.PhotoImage(queen_image.resize((cell_size, cell_size), Image.Resampling.LANCZOS))
+
+    grid_board.delete("queen")
+    for(r, c) in result:
+        x = c * (350 // len(matrix_color)) + (350 // len(matrix_color)) // 2
+        y = r * (350 // len(matrix_color)) + (350 // len(matrix_color)) // 2
+        grid_board.create_image(x, y, image= queen_image_final, tags=("queen"))
+
+    grid_board.tag_raise("queen")
 
     # Buttons 
     button_row = tk.Frame(body, bg=body_color, width=350)
@@ -315,11 +334,11 @@ def show_final_page():
     try_again_button = tk.Button(button_row, text="Try Again", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_try_again)
     try_again_button.pack(side="left")
 
-    save_as_txt_button = tk.Button(button_row, text="Save as Txt", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_answer)
+    save_as_txt_button = tk.Button(button_row, text="Save as Txt", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_txt)
     save_as_txt_button.pack(side="left", expand=True)
     save_as_txt_button.pack_configure(anchor="center")
 
-    save_as_image_button = tk.Button(button_row, text="Save as image", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_answer)
+    save_as_image_button = tk.Button(button_row, text="Save as image", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_save_image)
     save_as_image_button.pack(side="right")
 
     body_line_1 = tk.Frame(root, bg=body_line_color, height=2)
@@ -329,8 +348,11 @@ def show_final_page():
     footer = tk.Frame(root, bg=footer_color, height= 500)
     footer.pack(fill="both")
     
-def on_click_save_answer():
+def on_click_save_txt():
     save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
+    pass
+
+def on_click_save_image():
     pass
 
 def on_click_try_again():

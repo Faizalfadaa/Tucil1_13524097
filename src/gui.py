@@ -27,6 +27,7 @@ found = False
 case_count = 0
 final_result = []
 time_taken = 0
+text_output = ""
 
 live_canvas = None
 new_page = None
@@ -165,7 +166,7 @@ def is_list_coordinates_valid(m):
         return False
 
 def game_logic(m):
-    global color_list, coordinate_list, number_of_color, index_for_iteration, result, idx_iteration, found, case_count, final_result, time_taken, matrix_color
+    global color_list, coordinate_list, number_of_color, index_for_iteration, result, idx_iteration, found, case_count, final_result, time_taken, matrix_color, text_output
     start_time = time.perf_counter()
     color_list = logic.get_coordinates(m)
     coordinate_list = []
@@ -232,9 +233,20 @@ def game_logic(m):
         logic.print_matrix(final_result)
     else:
         print("No Answer")
-   
+    
+    matrix_output = ""
+    for i in range(len(final_result)):
+        line = ""
+        for j in range(len(final_result)):
+            line += final_result[i][j]
+        matrix_output += line
+        matrix_output += "\n" 
+
     stop_time = time.perf_counter()
     time_taken = (stop_time - start_time) * 1000
+
+    text_output = f"{matrix_output}\nWaktu pencarian: {time_taken: .2f} ms\nBanyak kasus yang ditinjau: {case_count}"
+    
     print(f"Waktu pencarian: {time_taken} ms")
     print(f"Banyak Kasus yang ditinjau: {case_count}")
 
@@ -355,8 +367,10 @@ def show_final_page():
     footer.pack(fill="both")
     
 def on_click_save_txt():
-    txt_save_file = filedialog.asksaveasfile(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
-    pass
+    global text_output
+    txt_save_file = filedialog.asksaveasfilename(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
+    with open(txt_save_file, "w") as text_file:
+        text_file.write(text_output)
 
 def on_click_save_image():
     global matrix_color, result
@@ -379,8 +393,29 @@ def on_click_save_image():
     new_image.save(image_save_file)
 
 def on_click_try_again():
-    pass
+    global matrix_coordinate, matrix_color, coordinate_list, number_of_color, index_for_iteration, result
+    global idx_iteration, found, case_count, final_result, time_taken
+    global live_canvas, new_page, slot_cell, inner_cell, board_n
 
+    # Reset all global variables
+    matrix_coordinate = None
+    matrix_color = None
+    coordinate_list = []
+    number_of_color = []
+    index_for_iteration = []
+    result = []
+    idx_iteration = 0
+    found = False
+    case_count = 0
+    final_result = []
+    time_taken = 0
+    
+    live_canvas = None
+    new_page = None
+    slot_cell = 0
+    inner_cell = 0
+    board_n = 0
+    
 # Frame header
 header_line_1 = tk.Frame(root, bg=header_line_color, height=2)
 header_line_1.pack(fill="x")
@@ -410,7 +445,7 @@ grid_board.pack(fill="both", expand=True)
 upload_file_button = tk.Button(body, text="Upload File", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_upload_file)
 upload_file_button.pack()
 
-start_button = tk.Button(body, text="Start", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_start)
+start_button = tk.Button(body, text="Start solving", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=on_click_start)
 
 body_line_1 = tk.Frame(root, bg=body_line_color, height=2)
 body_line_1.pack(fill="x")

@@ -28,6 +28,7 @@ class GameGUI:
         self.inner_cell = 0
         self.board_n = 0
 
+        self.is_upload_file_valid = False
         self.final_page = None
 
         # Color Pallete
@@ -63,6 +64,7 @@ class GameGUI:
         self.grid_board = tk.Canvas(self.box, width=350, height=350, bg="white", highlightthickness=2, highlightbackground="black")
         self.grid_board.pack(fill="both", expand=True)
 
+        self.not_valid_text = tk.Label(self.box, text="Input not Valid\n(Input harus board N x N)", bg="white", anchor="center", font=("Times New Roman", 16, "bold"))
         self.upload_file_button = tk.Button(self.body, text="Upload File", font=("Times New Roman", 16, "bold"), bg="white", fg="black", command=self.on_click_upload_file)
         self.upload_file_button.pack()
 
@@ -96,24 +98,41 @@ class GameGUI:
                             rgb_color = f"#{r:02x}{g:02x}{b:02x}"  
                             color_list[char] = rgb_color                      
                     m.append(l)
+            
+            # Validate input file
+            row = len(m)
+            col = len(m[0])
+            if row != col:
+                self.is_upload_file_valid = False
+            else:
+                self.is_upload_file_valid = True
 
-            # Generate color matrix with rgb values
-            color_matrix = []
-            for row in m:
-                color_i_line = []
-                for col in row:
-                    color = color_list[col]
-                    color_i_line.append(color)
+            if self.is_upload_file_valid == True:
+                # Generate color matrix with rgb values
+                color_matrix = []
+                for row in m:
+                    color_i_line = []
+                    for col in row:
+                        color = color_list[col]
+                        color_i_line.append(color)
 
-                color_matrix.append(color_i_line)
-            self.create_grid_board(color_matrix, self.grid_board, 350, 0, 0)
+                    color_matrix.append(color_i_line)
+                self.not_valid_text.place_forget()
+                self.grid_board.pack()
+                self.create_grid_board(color_matrix, self.grid_board, 350, 0, 0)
 
-            self.upload_file_button.pack_forget()
-            self.start_button.pack()
+                self.upload_file_button.pack_forget()
+                self.start_button.pack()
 
-            # Retrieve the values
-            self.matrix_coordinate = m
-            self.matrix_color = color_matrix
+                # Retrieve the values
+                self.matrix_coordinate = m
+                self.matrix_color = color_matrix
+            else:
+                # Move to try again UI
+                self.grid_board.pack_forget()
+                self.not_valid_text.place(relx=0.5, rely=0.5, anchor="center")
+                self.not_valid_text.lift()
+                return None
 
         else:
             return None

@@ -116,7 +116,7 @@ class GameLogic:
             if len(snapshots) == 25:
                 self.render(snapshots)
                 snapshots = []
-                self.delay_next_iteration(100)
+                self.delay_next_iteration(50)
 
         self.final_result = m        
         if self.found == True and self.result:

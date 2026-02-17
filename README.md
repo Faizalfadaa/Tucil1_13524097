@@ -30,6 +30,7 @@ pip install pillow
 Program tidak perlu dikompilasi
 
 ## Cara Menjalankan Program 
+- Recommended : jalanin di Linux / WSL (Live update nya cepet yh T-T) -> Ga lemot mksdnya
 - Pastikan Anda berada di directory Tucil1_13524097
 - Pindah ke directory src
 ```
@@ -37,7 +38,7 @@ cd src
 ```
 - Jalankan gui.py untuk menjalankan program
 ```
-python gui.py
+python3 gui.py
 ```
 - Anda akan diarahkan ke halaman pertama, klik tombol Upload File dan masukkan file .txt berisi matrix N x N
 - Tunggu beberapa saat sambil program mengiterasikan proses brute force nya pada layar

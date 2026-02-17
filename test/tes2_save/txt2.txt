@@ -1,0 +1,11 @@
+#ABBCDDH
+CCB#DEEH
+D#EECCFH
+ADDEEF#H
+BB#EEGGH
+CCDD#FFH
+EEFFGGH#
+FFGGH#HA
+
+Waktu pencarian:  6424.12 ms
+Banyak kasus yang ditinjau: 1131

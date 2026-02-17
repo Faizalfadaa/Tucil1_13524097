@@ -1,0 +1,11 @@
+AAAAABBB
+ACAABBDB
+AAAEBFDB
+EEAEBFDD
+EEEEFFDI
+EGEFFFDI
+GGGHHDDI
+GHHHHIII
+
+Waktu pencarian:  10796.31 ms
+Banyak kasus yang ditinjau: 2069

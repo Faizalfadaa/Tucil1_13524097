@@ -113,7 +113,7 @@ class GameLogic:
             self.case_count += 1
             snapshots.append(self.result[:])
 
-            if len(snapshots) == 25:
+            if len(snapshots) == 100:
                 self.render(snapshots)
                 snapshots = []
                 self.delay_next_iteration(50)

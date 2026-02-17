@@ -148,7 +148,7 @@ class GameGUI:
         self.footer.pack_forget()
 
         # Start iterating / live update
-        self.create_n_squares(5)
+        self.create_n_squares(10)
         self.solve_game()
 
     def solve_game(self):
@@ -184,7 +184,7 @@ class GameGUI:
 
         self.board_n = len(self.matrix_color)
         self.inner_cell = (cell - 4) // self.board_n
-        self.queen_image_itr = ImageTk.PhotoImage(self.queen_image.resize((self.inner_cell, self.inner_cell), Image.Resampling.LANCZOS))
+        self.queen_image_itr = ImageTk.PhotoImage(self.queen_image.resize((self.inner_cell, self.inner_cell)))
 
         for i in range(n):
             for j in range(n):
@@ -194,14 +194,14 @@ class GameGUI:
 
     def delay_next_iteration(self, milli_second):
         val = tk.IntVar(value=0)
-        self.root.after(milli_second, lambda: val.set(1))
+        self.root.after(milli_second, val.set, 1)
         self.root.wait_variable(val)
 
     def render(self, s):
         self.live_canvas.delete("queen")
-        for i in range(min(25, len(s))):
-            si = i // 5
-            sj = i % 5
+        for i in range(min(100, len(s))):
+            si = i // 10
+            sj = i % 10
 
             x_slot = 20 + sj * (self.slot_cell + 6)
             y_slot = 20 + si * (self.slot_cell + 6)
@@ -276,7 +276,7 @@ class GameGUI:
         self.create_grid_board(self.matrix_color, grid_board, 350, 0, 0)
 
         cell_size = 350 // len(self.matrix_color)
-        self.queen_image_final = ImageTk.PhotoImage(self.queen_image.resize((cell_size, cell_size), Image.Resampling.LANCZOS))
+        self.queen_image_final = ImageTk.PhotoImage(self.queen_image.resize((cell_size, cell_size)))
 
         grid_board.delete("queen")
         for(r, c) in self.logic.result:

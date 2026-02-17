@@ -17,8 +17,8 @@ Program juga memungkinkan untuk menyimpan jawaban dalam bentuk file .txt ataupun
 ---
 
 ## Requirement daan Instalasi
-Bahasa : Python
-Libary : tkinter dan Pillow
+- Bahasa : Python
+- Libary : tkinter dan Pillow
 
 Lakukan instalasi untuk library tersebut apabila belum
 ```

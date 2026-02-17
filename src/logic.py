@@ -1,8 +1,7 @@
 import time
-from gui import GameGUI
 
-class GameLogic():
-    def __init__(self):
+class GameLogic:
+    def __init__(self, render, delay_next_iteration, show_final_page):
         self.coordinate_list = []
         self.color_list = []
         self.number_of_color = []
@@ -17,7 +16,10 @@ class GameLogic():
         self.text_output = ""
 
         self.final_result = []
-        self.gui = GameGUI()
+
+        self.render = render
+        self.delay_next_iteration = delay_next_iteration
+        self.show_final_page = show_final_page
 
     def get_coordinates(self, m):
         coordinate_list = {}
@@ -87,7 +89,7 @@ class GameLogic():
                 if len(self.result) == len(self.number_of_color):
                     self.found = True
                     snapshots.append(self.result[:])
-                    self.gui.render(snapshots)
+                    self.render(snapshots)
                     break
                 self.idx_iteration += 1
             else:
@@ -100,7 +102,7 @@ class GameLogic():
 
                         if self.idx_iteration == 0:
                             self.found = True
-                            self.gui.render(snapshots)
+                            self.render(snapshots)
                             break
                         else:
                             self.index_for_iteration[self.idx_iteration] = 0
@@ -112,9 +114,9 @@ class GameLogic():
             snapshots.append(self.result[:])
 
             if len(snapshots) == 25:
-                self.gui.render(snapshots)
+                self.render(snapshots)
                 snapshots = []
-                self.gui.delay_next_iteration(100)
+                self.delay_next_iteration(100)
 
         self.final_result = m        
         if self.found == True and self.result:
@@ -140,5 +142,5 @@ class GameLogic():
         print(f"Waktu pencarian: {self.time_taken:.2f} ms")
         print(f"Banyak Kasus yang ditinjau: {self.case_count}")
 
-        self.gui.delay_next_iteration(1000)
-        self.gui.show_final_page()
+        self.delay_next_iteration(1000)
+        self.show_final_page()

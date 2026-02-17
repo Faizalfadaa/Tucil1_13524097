@@ -1,13 +1,13 @@
 import tkinter as tk
-import time
-from logic import GameLogic
 import random
+
+from logic import GameLogic
 from tkinter import filedialog
 from PIL import Image
 from PIL import ImageTk
 from PIL import ImageDraw
 
-class GameGUI():
+class GameGUI:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Queens Linkedin Game")
@@ -18,7 +18,7 @@ class GameGUI():
         self.queen_image_itr = None
         self.queen_image_final = None
 
-        self.logic = GameLogic()
+        self.logic = GameLogic(self.render, self.delay_next_iteration, self.show_final_page)
         self.matrix_color = None
         self.matrix_coordinate = None
 
@@ -349,4 +349,5 @@ class GameGUI():
 
 # Launch GUI
 if __name__ == "__main__":
-    GameGUI.main()
+    gui = GameGUI()
+    gui.main()
